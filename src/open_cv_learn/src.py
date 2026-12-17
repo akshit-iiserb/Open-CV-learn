@@ -39,11 +39,11 @@ def main():
     img_path=os.path.join(os.path.dirname(__file__),"..","..","images","image.png")
     vid_path=os.path.join(os.path.dirname(__file__),"..","..","videos","test.mp4")
 
-    img=readimg(img_path)
+    #img=readimg(img_path)
 
-    writeimg(img)
+    #writeimg(img)
 
-    readVideo(vid_path)
+    readVideo(0)
     
 
     
