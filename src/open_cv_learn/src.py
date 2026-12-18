@@ -1,55 +1,25 @@
 import cv2 as cv
 import os
+from open_cv_learn.loader import readimg
 
-#reading image 
-def readimg(path):
-    img=cv.imread(path) #img is a 3d numpy array with 0:B , 1:G , 2:R
-    if img is None:
-        print(f"no image found at {path}")
-    return img
+base_path=os.path.join(os.getcwd())
 
-#showing image 
-def showimg(img):
-    if img is not None:
-        cv.imshow("image",img)
-        cv.waitKey(0)
-        cv.destroyAllWindows()
+def processing():
+    os.makedirs("processed_images", exist_ok=True)
+    for filename,img in readimg():
 
-#write path
-def writeimg(img):
-    if img is not None:
-        cv.imwrite(os.path.join(os.getcwd(),"images","img.png"),img)
+        print(f"Processing : {filename}")
 
-def readVideo(path):
-    video=cv.VideoCapture(path)
-    while True:
-        success , frame=video.read()
-        if success is True:
-            cv.imshow("frame",frame)
-        if cv.waitKey(1) == ord('q'):
-            break
-    video.release()
-    cv.destroyAllWindows
+        img_color=cv.cvtColor(img,cv.COLOR_BGR2GRAY)
+
+        filename,ext=os.path.splitext(filename)
+        filename=filename+"processed"+ext
+        
+        out_path=os.path.join(base_path,"processed_images",filename)
+        cv.imwrite(out_path,img_color)
 
 
 
+if __name__=="__main__":
 
-def main():
-
-    img_path=os.path.join(os.path.dirname(__file__),"..","..","images","image.png")
-    vid_path=os.path.join(os.path.dirname(__file__),"..","..","videos","test.mp4")
-
-    #img=readimg(img_path)
-
-    #writeimg(img)
-
-    readVideo(0)
-    
-
-    
-
-
-
-if __name__ == "__main__":
-    main()
-
+    processing()
