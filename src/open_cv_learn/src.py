@@ -10,4 +10,5 @@ if __name__=="__main__":
     #loader.colorspace()
     #loader.resize()
     #loader.crop()
-    loader.blur_images()
+    #loader.blur_images()
+    loader.simple_threshold()

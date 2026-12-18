@@ -95,3 +95,26 @@ def blur_images():
 
         out_path = os.path.join(os.path.join(os.getcwd()), "blured_images", filename)
         cv.imwrite(out_path, img_color)
+
+def simple_threshold():
+    #thresholding is an image segmentation technique that converts a grayscale image into a binary (black-and-white) image by comparing each pixel's intensity against a set threshold value.
+    os.makedirs("simple_threshold", exist_ok=True)
+    for filename,img in readimg():
+        img_color=cv.cvtColor(img,cv.COLOR_BGR2GRAY) 
+    
+        success,img_threshold=cv.threshold(img_color,100,255,cv.THRESH_BINARY) #global threshold (simple threshold)
+
+        filename,ext=os.path.splitext(filename)
+        filename=filename+"threshold"+ext
+    
+        out_path=os.path.join(os.path.join(os.getcwd()),"simple_threshold",filename)
+        cv.imwrite(out_path,img_threshold)
+    
+    
+    
+
+def adaptive_threshold():
+    pass
+
+def edge_dectation():
+    pass
