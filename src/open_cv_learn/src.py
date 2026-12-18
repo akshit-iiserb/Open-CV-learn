@@ -6,7 +6,7 @@ base_path=os.path.join(os.getcwd())
 
 def processing():
     os.makedirs("processed_images", exist_ok=True)
-    for filename,img in readimg():
+    for filename,img in loader.readimg():
 
         #print(img.shape)
 
@@ -25,4 +25,5 @@ if __name__=="__main__":
 
     #readvid(os.path.join(".","videos","test.mp4"))
     #processing()
-    loader.resize()
+    #loader.resize()
+    loader.crop()

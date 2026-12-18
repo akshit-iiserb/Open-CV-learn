@@ -34,11 +34,20 @@ def readvid(path):
 
 
 def resize():
-   os.makedirs("resized_images",exist_ok="True")
+   os.makedirs("resized_images",exist_ok=True)
    for filename , img in readimg():
-       img_resized=cv.resize(img,(300,300))
+       img_resized=cv.resize(img,(300,300)) #(w,h) but when .shape is use it prints (h,w)
        file,ext=os.path.splitext(filename)
        resized_filename="resized_"+file+ext
        out_path=os.path.join(".","resized_images",resized_filename)
        cv.imwrite(out_path,img_resized)
-        
+
+def crop():
+    os.makedirs("cropped_images",exist_ok=True)
+    for filename in sorted(os.listdir(os.path.join(".","resized_images"))):
+        img=cv.imread(os.path.join(os.getcwd(),"resized_images",filename))
+        cropped_img=img[50:250,50:250]
+        file,ext=os.path.splitext(filename)
+        cropped_filename=file+"_cropped"+ext
+        out_path=os.path.join(".","cropped_images",cropped_filename)
+        cv.imwrite(out_path,cropped_img)        
