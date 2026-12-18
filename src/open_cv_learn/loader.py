@@ -64,7 +64,7 @@ def colorspace():
 
         #Originally the Images are in BGR color format.If we swap the position of R and B, it becomes RGB colorspace.
         #Both BGR and RGB color spaces are three channel.That means they are represented by a 3D numpy array.
-        #A grayscale color space Has only one channel?So it is a 1D numpy array.
+        #A grayscale color space Has only one channel?So it is a 2D numpy array.
         #HSV color space stands for Hue Saturation Value. It is used in object detection, color detection in OpenCV.
 
         filename,ext=os.path.splitext(filename)
