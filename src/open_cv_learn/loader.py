@@ -96,13 +96,28 @@ def blur_images():
         out_path = os.path.join(os.path.join(os.getcwd()), "blured_images", filename)
         cv.imwrite(out_path, img_color)
 
+
+
 def simple_threshold():
     #thresholding is an image segmentation technique that converts a grayscale image into a binary (black-and-white) image by comparing each pixel's intensity against a set threshold value.
+    #Image segmentation is a computer vision technique that divides a digital image into distinct, meaningful groups of pixels (called segments or masks) so a computer can locate and understand exact object boundaries.
+    #Used in autonomous vehicles, medical imaging, photo and video editing, satellite and agriculture analysis.
+    #threshold is a dividing line or cutoff point—a boundary where something changes from one state to another.
+    #In OpenCV and image processing, a threshold value is a specific brightness level (typically between 0 and 255) that acts as a cutoff to sort pixels into two groups. Any pixel value above the threshold is assigned to the brighter group (maximum value), while any value at or below it is assigned to the darker group (0).
+    #Did image 10 for this particular thing.
+    #Will fail for image 11.
+
     os.makedirs("simple_threshold", exist_ok=True)
     for filename,img in readimg():
         img_color=cv.cvtColor(img,cv.COLOR_BGR2GRAY) 
     
-        success,img_threshold=cv.threshold(img_color,100,255,cv.THRESH_BINARY) #global threshold (simple threshold)
+        retval,img_threshold=cv.threshold(img_color,150,255,cv.THRESH_BINARY) 
+        
+        # 100 is the threshold value , 255 is the maximum value provided to the pixle that passes threshold value , cv.THRESH_BINARY is the thresholding type . There are multiple types of thresholding. This particular one (Binary) is the most commonly used.
+        #Yes, retval , (short for return value) returns the exact threshold value that was used.
+        #cv.thresholder() does not have a parameter for minimum value, but we can use numpy for that.
+
+        #Simple (global) thresholding fails whenever lighting or background brightness is uneven across the image, because one fixed cutoff number cannot separate objects from the background everywhere at once.Hence we use Adaptive thresholding.
 
         filename,ext=os.path.splitext(filename)
         filename=filename+"threshold"+ext
@@ -114,7 +129,28 @@ def simple_threshold():
     
 
 def adaptive_threshold():
-    pass
+    #Adaptive thresholding calculates a different cutoff value for every small neighborhood of pixels, rather than applying one single cutoff across the entire image.
+    #This makes it ideal for images with uneven lighting, shadows, or gradients (like a photo of a receipt or book page taken under a desk lamp).
+
+    os.makedirs("adaptive_threshold", exist_ok=True)
+    for filename,img in readimg():
+        img=cv.cvtColor(img,cv.COLOR_BGR2GRAY)
+        img_adaptive = cv.adaptiveThreshold(
+            img, 
+            255,                            # Max value assigned to passing pixels
+            cv.ADAPTIVE_THRESH_GAUSSIAN_C,  # Method to calculate local threshold
+            cv.THRESH_BINARY,               # Thresholding type
+            21,                             # Block size (must be an odd number > 1)
+            10                               # Constant C subtracted from the local mean
+            )
+
+
+        filename,ext=os.path.splitext(filename)
+        filename=filename+"adaptive_threshold"+ext
+    
+        out_path=os.path.join(os.path.join(os.getcwd()),"adaptive_threshold",filename)
+        cv.imwrite(out_path,img_adaptive)
+    
 
 def edge_dectation():
     pass

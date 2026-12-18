@@ -11,4 +11,5 @@ if __name__=="__main__":
     #loader.resize()
     #loader.crop()
     #loader.blur_images()
-    loader.simple_threshold()
+    #loader.simple_threshold()
+    loader.adaptive_threshold()
