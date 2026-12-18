@@ -173,7 +173,7 @@ def edge_dectation():
         img_edge=cv.Canny(img,50,100) #(image, lower_threshold, upper_threshold)
         #The lower threshold (threshold1) and upper threshold (threshold2) are two brightness-jump cutoffs that Canny uses to decide which edges are real and which ones are just noise.
         #Adjust the upper threshold (threshold2) to choose which objects show up (raise it to remove clutter, lower it to catch faint objects). Adjust the lower threshold (threshold1) to fix broken lines (lower it to connect dashed gaps in an outline, raise it to trim messy stray branches off an edge
-        
+        #use cv.erode and cv.dilate to fix the boders , erode to increase and dilate to decrease.
         filename,ext=os.path.splitext(filename)
         filename=filename+"_edge"+ext
 
