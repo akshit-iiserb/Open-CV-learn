@@ -29,7 +29,7 @@ def readvid(path):
         if cv.waitKey(25)== ord("q"):
             break
     vid.release()
-    cv.distroyAllWindows()
+    cv.destroyAllWindows()
 
 
 
@@ -72,3 +72,26 @@ def colorspace():
 
         out_path=os.path.join(os.path.join(os.getcwd()),"colorspace",filename)
         cv.imwrite(out_path,img_color)
+
+
+def blur_images():
+    # Blur is used to reduce noise from a picture. The drawback being that we lose some details of the picture.
+    os.makedirs("blured_images", exist_ok=True)
+    for filename, img in readimg():
+
+        k_size = 11 # k_size (kernel size) defines the width and height of the sliding grid of neighboring pixels evaluated around each pixel.More k_size , more is the blur.
+        img_color = cv.medianBlur(img,k_size)
+
+        # cv.blur(img, (k1, k2)) -> Averaging blur: replaces each pixel with the simple average of its neighbors. k1 and k2 may or may not be equal.
+        # cv.GaussianBlur(img, (k1, k2), sigmaX) -> Gaussian blur: uses a weighted average giving closer neighbors more importance for a smoother blur. k1 and k2 must be odd; sigmaX is standard deviation the Gaussian bell curve (the mathematical weight formula) (0 = auto).
+        # cv.medianBlur(img, k) -> Median blur: picks the middle pixel value in the k x k grid, removing salt-and-pepper noise while keeping edges sharp. k must be a single odd integer.
+
+        #Salt-and-pepper noise (often typed as "salt paper noise") is a type of image distortion that shows up as random, isolated pure white (255) and pure black (0) pixels scattered across an image—making it look as if someone sprinkled salt and black pepper over the photo.
+        
+        filename, ext = os.path.splitext(filename)
+        filename = filename + "_blurred" + ext
+
+        #Start with cv.GaussianBlur() as your default for general smoothing and edge detection, switch to cv.medianBlur() when you see sharp black/white specks, and use cv.blur() only when you need maximum speed.
+
+        out_path = os.path.join(os.path.join(os.getcwd()), "blured_images", filename)
+        cv.imwrite(out_path, img_color)

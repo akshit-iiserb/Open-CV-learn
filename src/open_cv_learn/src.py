@@ -7,6 +7,7 @@ from open_cv_learn import loader
 if __name__=="__main__":
 
     #loader.readvid(os.path.join(".","videos","test.mp4"))
-    loader.colorspace()
+    #loader.colorspace()
     #loader.resize()
     #loader.crop()
+    loader.blur_images()
