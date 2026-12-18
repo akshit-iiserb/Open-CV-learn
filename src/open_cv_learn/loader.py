@@ -129,8 +129,15 @@ def simple_threshold():
     
 
 def adaptive_threshold():
-    #Adaptive thresholding calculates a different cutoff value for every small neighborhood of pixels, rather than applying one single cutoff across the entire image.
+    #Adaptive thresholding calculates a different cutoff value for every small neighborhood of pixels (block), rather than applying one single cutoff across the entire image.
     #This makes it ideal for images with uneven lighting, shadows, or gradients (like a photo of a receipt or book page taken under a desk lamp).
+
+    #Instead of comparing every pixel to one fixed number (like 100), OpenCV slides a small window (for example, 11 × 11 pixels) across the image:
+    #1. It looks at the average or weighted average brightness of the surrounding pixels inside that small window.
+    #2. It subtracts a fine-tuning constant (C) to set a local threshold just for the center pixel.
+    #3. Because each region gets its own cutoff, dark text in a shadowed corner and dark text in a bright corner are both separated cleanly from the background.
+
+    #In adaptive thresholding, OpenCV calculates a separate threshold value automatically for every single pixel based on its surrounding neighborhood.
 
     os.makedirs("adaptive_threshold", exist_ok=True)
     for filename,img in readimg():
@@ -138,7 +145,7 @@ def adaptive_threshold():
         img_adaptive = cv.adaptiveThreshold(
             img, 
             255,                            # Max value assigned to passing pixels
-            cv.ADAPTIVE_THRESH_GAUSSIAN_C,  # Method to calculate local threshold
+            cv.ADAPTIVE_THRESH_GAUSSIAN_C,  # Method to calculate local threshold , The other method to calculate the local threshold is cv.ADAPTIVE_THRESH_MEAN_C.
             cv.THRESH_BINARY,               # Thresholding type
             21,                             # Block size (must be an odd number > 1)
             10                               # Constant C subtracted from the local mean
@@ -153,4 +160,22 @@ def adaptive_threshold():
     
 
 def edge_dectation():
-    pass
+
+    #Edge detection in OpenCV is the process of finding sharp jumps in brightness within an image to locate the boundaries and outlines of objects.
+    #Instead of keeping colors or shading, an edge detector turns an image into a line-drawing map showing where objects begin and end.
+    #Canny Edge Detection (cv.Canny) is by far the most widely used edge detector in OpenCV because it produces clean, thin (1-pixel-wide) outlines while filtering out most image noise automatically.
+    #Other kinds of image detection also exist.
+
+    os.makedirs("edge_detector", exist_ok=True)
+    for filename,img in readimg():
+
+        
+        img_edge=cv.Canny(img,50,100) #(image, lower_threshold, upper_threshold)
+        #The lower threshold (threshold1) and upper threshold (threshold2) are two brightness-jump cutoffs that Canny uses to decide which edges are real and which ones are just noise.
+        #Adjust the upper threshold (threshold2) to choose which objects show up (raise it to remove clutter, lower it to catch faint objects). Adjust the lower threshold (threshold1) to fix broken lines (lower it to connect dashed gaps in an outline, raise it to trim messy stray branches off an edge
+        
+        filename,ext=os.path.splitext(filename)
+        filename=filename+"_edge"+ext
+
+        out_path=os.path.join(os.path.join(os.getcwd()),"edge_detector",filename)
+        cv.imwrite(out_path,img_edge)
