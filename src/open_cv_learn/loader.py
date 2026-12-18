@@ -51,3 +51,24 @@ def crop():
         cropped_filename=file+"_cropped"+ext
         out_path=os.path.join(".","cropped_images",cropped_filename)
         cv.imwrite(out_path,cropped_img)        
+
+
+def colorspace():
+    os.makedirs("colorspace", exist_ok=True)
+    for filename,img in readimg():
+
+        print(img.shape)
+
+        img_color=cv.cvtColor(img,cv.COLOR_BGR2GRAY) #There are multiple colorspaces . main are RGB,BGR,HSV,GRAYSCALE
+        #print(img_color.shape)
+        #Originally the Images are in BGR color format.If we swap the position of R and B, it becomes RGB colorspace.
+        #Both BGR and RGB color spaces are three channel.That means they are represented by a 3D numpy array.
+        #A grayscale color space Has only one channel?So it is a 1D numpy array.
+        #HSV color space stands for Hue Saturation Value. It is used in object detection, color detection in OpenCV.
+
+        filename,ext=os.path.splitext(filename)
+        filename=filename+"processed"+ext
+
+        out_path=os.path.join(os.path.join(os.getcwd()),"colorspace",filename)
+        cv.imwrite(out_path,img_color)
+
