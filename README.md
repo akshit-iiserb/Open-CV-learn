@@ -1,6 +1,6 @@
 # OpenCV Basics — Revision Notes
 
-Quick reference for every function used (and commented out) in `Open-CV-learn` (`import cv2 as cv`).
+Quick reference for every function used (and commented out) in `Open-CV-learn` (`import cv2 as cv` and `from PIL import Image`).
 
 ---
 
@@ -15,6 +15,8 @@ Quick reference for every function used (and commented out) in `Open-CV-learn` (
 - **Drawing functions edit `img` in-place** (and also return it). Use `img.copy()` if you need the original.
 - **`cv.erode()` shrinks white regions; `cv.dilate()` expands white regions** (not the other way around).
 - **Grayscale returns a 2D array `(h, w)`**, not `(h, w, 1)`.
+- **Pillow (`PIL`) uses RGB, not BGR** — convert with `cv.COLOR_BGR2RGB` before `Image.fromarray()` on color images (single-channel masks are fine as-is).
+- **`getbbox()` returns `(x1, y1, x2, y2)`** while **`cv.boundingRect()` returns `(x, y, w, h)`**.
 
 ---
 
@@ -234,7 +236,55 @@ Returns **`(x, y, w, h)`** — top-left corner plus **width and height** (NOT bo
 
 ---
 
-## 10. Handy `os` Helpers Used Alongside OpenCV
+## 10. Color Masking (`cv.inRange`) — Used in `project/`
+
+```python
+c = np.uint8([[color]])                      # shape (1, 1, 3), e.g. yellow [0, 255, 255]
+hsv_c = cv.cvtColor(c, cv.COLOR_BGR2HSV)
+hue = int(hsv_c[0][0][0])                    # cast to Python int before math!
+
+lower = np.array([max(0, hue - 7), 150, 100], dtype=np.uint8)
+upper = np.array([min(179, hue + 7), 255, 255], dtype=np.uint8)
+
+mask = cv.inRange(img_hsv, lower, upper)
+```
+
+### `cv.inRange(src, lowerb, upperb)`
+Creates a **2D binary mask (`uint8`, `0` or `255`)** where pixels inside `[lowerb, upperb]` (inclusive) become `255` and everything else becomes `0`.
+- **Caveats:**
+  - Always convert BGR → HSV first when tracking a color (handles brightness/shadow changes better than BGR).
+  - **Cast `hue` to `int` and clamp to `[0, 179]`** — `uint8` arithmetic silently wraps around (e.g. `np.uint8(2) - 7 == 251`, not `-5`).
+  - Red sits at **both ends** of OpenCV's hue wheel (`0` and `179`), so clamping alone cuts off half of red; real red tracking combines two masks (`[0..10]` and `[170..179]`).
+  - Higher minimum saturation (`S`) filters out skin tones and dull/grayish walls.
+  - Check `if not success: break` **right after `cap.read()`** before calling `cv.cvtColor(frame, ...)`, otherwise a failed frame crashes.
+
+---
+
+## 11. Pillow (`PIL`) Basics — Used in `project/`
+
+Useful alongside OpenCV for quick image handling and `getbbox()` on binary masks. Install with `pillow` (`from PIL import Image`).
+
+### Functions used in `project/main.py`
+
+| Function | What it does | Key caveats |
+| --- | --- | --- |
+| `Image.fromarray(arr)` | Converts a NumPy array into a `PIL.Image` | Assumes **RGB** for 3-channel arrays (convert OpenCV BGR → RGB first). A 2D `uint8` mask becomes grayscale mode `"L"` automatically. |
+| `img.getbbox()` | Returns `(x1, y1, x2, y2)` bounding box of all **non-zero** pixels | Returns **`None`** if the image is completely black (`0`). `x2, y2` are exclusive. Gives **one single box** around all white pixels combined — even a tiny stray noise speck stretches it across the whole frame (unlike `cv.findContours`, which gives separate boxes per object). |
+
+### Other essential Pillow functions to know
+
+| Function | What it does | Key caveats |
+| --- | --- | --- |
+| `Image.open(path)` | Opens an image file lazily (decodes on use) | Uses **RGB** order. Pass `np.array(img)` to move it into NumPy/OpenCV (then convert `COLOR_RGB2BGR` for OpenCV display/saving). |
+| `img.save(path)` | Saves image (format chosen from extension) | Like `cv.imwrite()`, does **not** create missing folders. |
+| `img.size` / `img.mode` | Properties for dimensions and channels | `img.size` is **`(width, height)`** (opposite of NumPy `shape` `(height, width, c)`). Common modes: `"L"` (gray), `"RGB"`, `"RGBA"`. |
+| `img.convert(mode)` | Converts color mode (e.g. `"RGB"`, `"L"`, `"RGBA"`) | Helpful before feeding PNGs with transparency (4-ch) or grayscale images into libraries expecting 3-channel RGB. |
+| `img.resize((w, h))` | Returns a resized copy | Takes **`(width, height)`** tuple (same as `cv.resize`). Use `img.thumbnail((w, h))` to shrink **in-place** while keeping aspect ratio. |
+| `img.crop((x1, y1, x2, y2))` | Crops a rectangular region | Takes a **4-tuple `(left, top, right, bottom)`** — unlike NumPy slicing `img[y1:y2, x1:x2]`. |
+
+---
+
+## 12. Handy `os` Helpers Used Alongside OpenCV
 
 - `os.getcwd()` — current working directory.
 - `os.listdir(path)` — lists entries in a folder (`sorted(...)` keeps order consistent). Note: includes non-image files too.
