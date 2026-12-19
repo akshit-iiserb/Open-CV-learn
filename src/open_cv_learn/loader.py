@@ -179,3 +179,55 @@ def edge_dectation():
 
         out_path=os.path.join(os.path.join(os.getcwd()),"edge_detector",filename)
         cv.imwrite(out_path,img_edge)
+
+
+def draw_line():
+    os.makedirs("shape", exist_ok=True)
+    for filename,img in readimg():
+
+        img_line=cv.line(img,(100,150),(200,100),(0,255,0),-1) #(img,(x-coordinate),(y-coordinate),(color),thickness of the border)
+        #If we put thickness of the border as minus 1, it will give us a solid filled shape.
+        
+        filename,ext=os.path.splitext(filename)
+        filename=filename+"_line"+ext
+
+        out_path=os.path.join(os.path.join(os.getcwd()),"shape",filename)
+        cv.imwrite(out_path,img_line)
+
+def draw_rec():
+    os.makedirs("shape", exist_ok=True)
+    for filename,img in readimg():
+
+        img_rectangle=cv.rectangle(img,(100,150),(200,100),(0,255,0),3)
+        
+        filename,ext=os.path.splitext(filename)
+        filename=filename+"_rectangle"+ext
+
+        out_path=os.path.join(os.path.join(os.getcwd()),"shape",filename)
+        cv.imwrite(out_path,img_rectangle)
+
+def draw_circle():
+    os.makedirs("shape", exist_ok=True)
+    for filename,img in readimg():
+
+        img_line=cv.circle(img,(100,150),15,(0,0,255),3)
+        
+        filename,ext=os.path.splitext(filename)
+        filename=filename+"_circle"+ext
+
+        out_path=os.path.join(os.path.join(os.getcwd()),"shape",filename)
+        cv.imwrite(out_path,img_line)
+
+def put_text():
+    os.makedirs("shape", exist_ok=True)
+    for filename,img in readimg():
+
+        img_text=cv.putText(img,"hello",(250,300),cv.FONT_HERSHEY_SIMPLEX,2,(255,255,0),2)
+        
+        filename,ext=os.path.splitext(filename)
+        filename=filename+"_text"+ext
+
+        out_path=os.path.join(os.path.join(os.getcwd()),"shape",filename)
+        cv.imwrite(out_path,img_text)
+
+
