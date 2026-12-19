@@ -82,7 +82,7 @@ cv.destroyAllWindows()
 
 ---
 
-## 3. Resizing & Cropping
+## 3. Resizing, Cropping & Flipping
 
 ### `cv.resize(img, (width, height), interpolation=...)`
 Resizes an image and returns a **new** array.
@@ -98,6 +98,13 @@ cropped = img[y1:y2, x1:x2]  # [row_start:row_end, col_start:col_end]
   - Order is **`[y, x]`** (height first, width second). Start is inclusive, end is exclusive.
   - Returns a **view** (shares memory with `img`), so editing `cropped` also edits `img` — use `.copy()` to separate them.
   - Out-of-bounds slicing doesn't error; it clips (or gives an empty array if `y1 >= y2` or `x1 >= x2`, which breaks `cv.imwrite`).
+
+### `cv.flip(img, flipCode)`
+Flips an image and returns a **new** array.
+- `flipCode = 1` (or any `> 0`) → **horizontal** flip (mirror view — great for webcams).
+- `flipCode = 0` → **vertical** flip (top ↔ bottom).
+- `flipCode = -1` (or any `< 0`) → **both** axes (180° rotation).
+- **Caveat:** Call `cv.flip()` **before** drawing text/boxes or computing masks — drawing text first mirrors the letters backwards.
 
 ---
 

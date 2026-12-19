@@ -9,7 +9,7 @@ while True:
     success, frame=cap.read()
     if not success:
         break
-
+    frame=cv.flip(frame,1) #cv.flip() Is used to flip an image , First parameter is the image Pass one to flip it horizontally. Pass 0 to flip it vertically, pass -1 to flip it both ways.
     img_hsv=cv.cvtColor(frame,cv.COLOR_BGR2HSV)
     l,u=get_limits(color)
 
