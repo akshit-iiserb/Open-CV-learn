@@ -186,7 +186,7 @@ def draw_line():
     for filename,img in readimg():
 
         img_line=cv.line(img,(100,150),(200,100),(0,255,0),-1) #(img,(x-coordinate),(y-coordinate),(color),thickness of the border)
-        #If we put thickness of the border as minus 1, it will give us a solid filled shape.
+        #The thickness must be a positive number. Thickness is measured in pixels.Thickness of one means draw a line one pixel wide.
         
         filename,ext=os.path.splitext(filename)
         filename=filename+"_line"+ext
@@ -198,7 +198,8 @@ def draw_rec():
     os.makedirs("shape", exist_ok=True)
     for filename,img in readimg():
 
-        img_rectangle=cv.rectangle(img,(100,150),(200,100),(0,255,0),3)
+        img_rectangle=cv.rectangle(img,(100,150),(200,100),(0,255,0),3) #(img,(coordinate of top left corner of the rectangle),(coordinate of the bottom right corner of the rectangle),color,thickness)
+        #If we put thickness as a negative number , we get a solid shape.No matter what the negative number is, it will produce the exact same solid shape.
         
         filename,ext=os.path.splitext(filename)
         filename=filename+"_rectangle"+ext
@@ -210,7 +211,8 @@ def draw_circle():
     os.makedirs("shape", exist_ok=True)
     for filename,img in readimg():
 
-        img_line=cv.circle(img,(100,150),15,(0,0,255),3)
+        img_line=cv.circle(img,(100,150),15,(0,0,255),3) #(img,center point , radius , color , thickness)
+        #Negative number gives a field shape.
         
         filename,ext=os.path.splitext(filename)
         filename=filename+"_circle"+ext
@@ -223,6 +225,11 @@ def put_text():
     for filename,img in readimg():
 
         img_text=cv.putText(img,"hello",(250,300),cv.FONT_HERSHEY_SIMPLEX,2,(255,255,0),2)
+
+        #(img, text, (Coordinate of the bottom left corner of the text.), Font type , fontScale, color, thickness=1)
+        #OpenCV provides multiple font types.
+        #Font scale is a float number that scales the base size of the chosen font.
+
         
         filename,ext=os.path.splitext(filename)
         filename=filename+"_text"+ext
@@ -231,3 +238,24 @@ def put_text():
         cv.imwrite(out_path,img_text)
 
 
+def contours():
+    os.makedirs("contours", exist_ok=True)
+    for filename,img in readimg():
+
+        img_gray=cv.cvtColor(img,cv.COLOR_BGR2GRAY)
+        ret, thresh=cv.threshold(img_gray,127,255,cv.THRESH_BINARY_INV)
+        contours,hierarchy=cv.findContours(thresh,cv.RETR_TREE,cv.CHAIN_APPROX_SIMPLE)
+
+        for cnt in contours:
+            #if cv.contourArea(cnt)>200
+            x1,y1,w,h=cv.boundingRect(cnt)
+            cv.rectangle(img,(x1,y1),(x1+w,y1+h),(0,0,255),2)
+
+
+        
+        filename,ext=os.path.splitext(filename)
+        filename=filename+"_con"+ext
+
+        out_path=os.path.join(os.path.join(os.getcwd()),"contours",filename)
+        cv.imwrite(out_path,img)
+    
